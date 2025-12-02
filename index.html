@@ -101,11 +101,12 @@
 
     <script>
         // Array of random texts/quotes
-  const quotes = [
+          const quotes = [
             "hello world!", 
             "hello again", 
             "this is a test"
         ];
+
 
         const textElement = document.getElementById('random-text');
         const toggleButton = document.getElementById('fullscreen-toggle');
@@ -139,23 +140,52 @@
         }
 
         /**
-         * Toggles the document's full-screen state.
+         * Toggles the document's full-screen state with cross-browser compatibility.
          */
         function toggleFullscreen() {
-            if (document.fullscreenElement) {
-                // Exit full-screen
-                document.exitFullscreen().catch(err => console.error("Error exiting fullscreen:", err));
+            // Define the element to request fullscreen on (the whole document)
+            const elem = document.documentElement;
+
+            // Check for cross-browser full-screen element reference
+            const fullscreenElement = document.fullscreenElement || 
+                                      document.webkitFullscreenElement || 
+                                      document.mozFullScreenElement || 
+                                      document.msFullscreenElement;
+
+            if (fullscreenElement) {
+                // Exit full-screen using cross-browser methods
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(err => console.error("Error exiting fullscreen:", err));
+                } else if (document.webkitExitFullscreen) { // Chrome, Safari, Android
+                    document.webkitExitFullscreen().catch(err => console.error("Error exiting fullscreen:", err));
+                } else if (document.mozCancelFullScreen) { // Firefox
+                    document.mozCancelFullScreen().catch(err => console.error("Error exiting fullscreen:", err));
+                } else if (document.msExitFullscreen) { // IE/Edge
+                    document.msExitFullscreen().catch(err => console.error("Error exiting fullscreen:", err));
+                }
             } else {
-                // Request full-screen for the whole document body
-                document.documentElement.requestFullscreen().catch(err => console.error("Error entering fullscreen:", err));
+                // Request full-screen using cross-browser methods
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(err => console.error("Error entering fullscreen:", err));
+                } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari, Android */
+                    elem.webkitRequestFullscreen().catch(err => console.error("Error entering fullscreen:", err));
+                } else if (elem.mozRequestFullScreen) { /* Firefox */
+                    elem.mozRequestFullScreen().catch(err => console.error("Error entering fullscreen:", err));
+                } else if (elem.msRequestFullscreen) { /* IE/Edge */
+                    elem.msRequestFullscreen().catch(err => console.error("Error entering fullscreen:", err));
+                }
             }
         }
 
         /**
-         * Updates the button's appearance based on the current full-screen state.
+         * Updates the button's appearance based on the current full-screen state, checking all prefixes.
          */
         function updateFullscreenButton() {
-            const isFullscreen = !!document.fullscreenElement;
+            // Use cross-browser property check to determine state
+            const isFullscreen = !!(document.fullscreenElement || 
+                                    document.webkitFullscreenElement || 
+                                    document.mozFullScreenElement || 
+                                    document.msFullscreenElement);
             
             // Update text
             buttonText.textContent = isFullscreen ? 'Exit Full-Screen' : 'Go Full-Screen';
@@ -190,4 +220,3 @@
     </script>
 
 </body>
-</html>
