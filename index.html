@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Text Display</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the centered container */
+        .full-center {
+            height: 100vh;
+            width: 100vw;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Styling for the fullscreen button */
+        #fullscreen-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #fullscreen-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Use Inter font for a clean look */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-50">
+    
+    <!-- Main content area: Centered Text -->
+    <div class="full-center flex items-center justify-center p-4">
+        <p id="random-text" class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-center max-w-4xl transition-opacity duration-700">
+            <!-- Text will be inserted here by JavaScript -->
+            Loading random thought...
+        </p>
+    </div>
+
+    <!-- Full-Screen Toggle Button -->
+    <button id="fullscreen-toggle" 
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg flex items-center space-x-2">
+        <svg id="fullscreen-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <!-- Icon for enter fullscreen -->
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m7-5h4m0 0v4m0-4l-5 5m0 7v4m0 0h-4m4 0l-5-5m7 5l-5-5m5 5v-4m0 4h-4"></path>
+        </svg>
+        <span id="fullscreen-text">Go Full-Screen</span>
+    </button>
+
+
+    <script>
+        // Array of random texts/quotes
+        const quotes = [
+            "hello world!", 
+            "hello again", 
+            "this is a test"
+        ];
+
+        const textElement = document.getElementById('random-text');
+        const toggleButton = document.getElementById('fullscreen-toggle');
+        const buttonText = document.getElementById('fullscreen-text');
+        const buttonIcon = document.getElementById('fullscreen-icon');
+        const intervalDuration = 30000; // 30 seconds in milliseconds
+
+        let currentQuoteIndex = -1;
+
+        /**
+         * Updates the displayed text with a new random quote, ensuring it's not the same as the last one.
+         */
+        function updateRandomText() {
+            // Fade out the current text
+            textElement.classList.add('opacity-0');
+
+            // Find a new index that is different from the current one
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * quotes.length);
+            } while (newIndex === currentQuoteIndex);
+            
+            currentQuoteIndex = newIndex;
+            
+            // Wait for the fade-out transition to complete before changing text (700ms from CSS)
+            setTimeout(() => {
+                textElement.textContent = quotes[currentQuoteIndex];
+                // Fade the new text back in
+                textElement.classList.remove('opacity-0');
+            }, 700);
+        }
+
+        /**
+         * Toggles the document's full-screen state.
+         */
+        function toggleFullscreen() {
+            if (document.fullscreenElement) {
+                // Exit full-screen
+                document.exitFullscreen().catch(err => console.error("Error exiting fullscreen:", err));
+            } else {
+                // Request full-screen for the whole document body
+                document.documentElement.requestFullscreen().catch(err => console.error("Error entering fullscreen:", err));
+            }
+        }
+
+        /**
+         * Updates the button's appearance based on the current full-screen state.
+         */
+        function updateFullscreenButton() {
+            const isFullscreen = !!document.fullscreenElement;
+            
+            // Update text
+            buttonText.textContent = isFullscreen ? 'Exit Full-Screen' : 'Go Full-Screen';
+
+            // Update icon path (simple change between two SVGs)
+            if (isFullscreen) {
+                // Icon for 'exit fullscreen'
+                buttonIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9V5m0 0h4m-4 0l-5 5m5 5v4m0 0h4m-4 0l-5-5m9-5h-4m4 0V5m0 0l-5 5m-9 5l-5 5m5-5v4m0 0h-4"></path>`;
+            } else {
+                // Icon for 'enter fullscreen'
+                buttonIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m7-5h4m0 0v4m0-4l-5 5m0 7v4m0 0h-4m4 0l-5-5m7 5l-5-5m5 5v-4m0 4h-4"></path>`;
+            }
+        }
+
+        // --- Initialization ---
+
+        // 1. Initial text display
+        updateRandomText();
+
+        // 2. Set up auto-refresh every 30 seconds
+        setInterval(updateRandomText, intervalDuration);
+
+        // 3. Attach event listener for the full-screen toggle
+        toggleButton.addEventListener('click', toggleFullscreen);
+
+        // 4. Listen for the browser's full-screen change event to update the button display
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        document.addEventListener('mozfullscreenchange', updateFullscreenButton);
+        document.addEventListener('msfullscreenchange', updateFullscreenButton);
+
+    </script>
+
+</body>
+</html>
