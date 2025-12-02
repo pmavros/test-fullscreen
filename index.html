@@ -4,52 +4,94 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dynamic Text Display</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    
     <style>
-        /* Custom styles for the centered container */
+        /* Base Styles (Equivalent to Tailwind bg-gray-900, text-gray-50, Inter font) */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark background */
+            color: #f9fafb; /* Light text */
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        /* Full Center Container (Equivalent to full-center flex items-center justify-center) */
         .full-center {
             height: 100vh;
             width: 100vw;
-            transition: background-color 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem; /* p-4 */
         }
 
-        /* Styling for the fullscreen button */
+        /* Text Styling (Equivalent to responsive font sizes, bold, centered, max-width) */
+        #random-text {
+            font-size: 2.5rem; /* text-3xl */
+            font-weight: 800; /* font-extrabold */
+            text-align: center;
+            max-width: 56rem; /* max-w-4xl */
+            opacity: 1;
+            transition: opacity 0.7s ease; /* transition-opacity duration-700 */
+        }
+
+        /* Responsive Text Size */
+        @media (min-width: 640px) { /* sm: */
+            #random-text { font-size: 3rem; } /* sm:text-4xl */
+        }
+        @media (min-width: 768px) { /* md: */
+            #random-text { font-size: 3.75rem; } /* md:text-5xl */
+        }
+        @media (min-width: 1024px) { /* lg: */
+            #random-text { font-size: 4.5rem; } /* lg:text-6xl */
+        }
+
+        /* Full-Screen Toggle Button (Equivalent to fixed, indigo bg, shadow, padding) */
         #fullscreen-toggle {
             position: fixed;
             bottom: 2rem;
             right: 2rem;
             z-index: 50;
             cursor: pointer;
+            background-color: #4f46e5; /* bg-indigo-600 */
+            color: white;
+            font-weight: 600; /* font-semibold */
+            padding: 0.75rem 1.5rem; /* py-3 px-6 */
+            border-radius: 0.5rem; /* rounded-lg */
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* space-x-2 */
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
         #fullscreen-toggle:hover {
+            background-color: #4338ca; /* hover:bg-indigo-700 */
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
         }
 
-        /* Use Inter font for a clean look */
-        body {
-            font-family: 'Inter', sans-serif;
+        #fullscreen-icon {
+            width: 1.25rem; /* w-5 */
+            height: 1.25rem; /* h-5 */
         }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-50">
+<body>
     
     <!-- Main content area: Centered Text -->
-    <div class="full-center flex items-center justify-center p-4">
-        <p id="random-text" class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-center max-w-4xl transition-opacity duration-700">
+    <div class="full-center">
+        <p id="random-text">
             <!-- Text will be inserted here by JavaScript -->
             Loading random thought...
         </p>
     </div>
 
     <!-- Full-Screen Toggle Button -->
-    <button id="fullscreen-toggle" 
-            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg flex items-center space-x-2">
-        <svg id="fullscreen-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <button id="fullscreen-toggle">
+        <svg id="fullscreen-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <!-- Icon for enter fullscreen -->
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m7-5h4m0 0v4m0-4l-5 5m0 7v4m0 0h-4m4 0l-5-5m7 5l-5-5m5 5v-4m0 4h-4"></path>
         </svg>
@@ -59,7 +101,7 @@
 
     <script>
         // Array of random texts/quotes
-        const quotes = [
+  const quotes = [
             "hello world!", 
             "hello again", 
             "this is a test"
@@ -77,8 +119,8 @@
          * Updates the displayed text with a new random quote, ensuring it's not the same as the last one.
          */
         function updateRandomText() {
-            // Fade out the current text
-            textElement.classList.add('opacity-0');
+            // Fade out the current text (set opacity to 0)
+            textElement.style.opacity = 0;
 
             // Find a new index that is different from the current one
             let newIndex;
@@ -88,11 +130,11 @@
             
             currentQuoteIndex = newIndex;
             
-            // Wait for the fade-out transition to complete before changing text (700ms from CSS)
+            // Wait for the fade-out transition to complete (700ms from CSS transition)
             setTimeout(() => {
                 textElement.textContent = quotes[currentQuoteIndex];
-                // Fade the new text back in
-                textElement.classList.remove('opacity-0');
+                // Fade the new text back in (set opacity to 1)
+                textElement.style.opacity = 1;
             }, 700);
         }
 
